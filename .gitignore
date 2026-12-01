@@ -1,0 +1,51 @@
+# MIXU CYBERLINK - Development artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.before_*
+*.bak
+*.old
+*~
+backups/
+logs/
+config/
+
+# Local deployment artifacts
+installer/package-*/
+installer/deployment-bundle-*/
+installer/production-update-test-*/
+installer/migration-payload.zip
+installer/migration-plan.json
+installer/execute-migration.py
+installer/execute-final-deployment.py
+installer/migrate-existing.py
+
+# Experimental implementation
+staging/root_security/
+
+# Historical development manifests
+/*_SHA256.txt
+
+# Local credentials and private keys
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Network recordings and diagnostics
+*.pcap
+*.pcapng
+*.kismet
+*.log
+
+# Private documentation
+*Master_Handbook*
+
+# Public release verification key
+!security/release-public.pem
+
+# Private GOLD update validation artifacts
+installer/gold-update-test-*/
+installer/gold-test-location.txt

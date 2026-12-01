@@ -1,0 +1,53 @@
+#!/usr/bin/python3 -I
+
+import os
+import sys
+import fcntl
+import stat
+
+ROOT = "/usr/local/lib/mixu-cyberlink"
+
+if os.geteuid() != 0:
+    print("[ERROR] Administrator required")
+    sys.exit(1)
+
+LOCK = "/var/lib/mixu-cyberlink/deployment.lock"
+MAINTENANCE = "/var/lib/mixu-cyberlink/maintenance-required"
+
+try:
+
+    deployment_fd = os.open(
+        LOCK,
+        os.O_RDONLY | os.O_NOFOLLOW
+    )
+
+    info = os.fstat(deployment_fd)
+
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or info.st_uid != 0
+        or info.st_nlink != 1
+        or stat.S_IMODE(info.st_mode) != 0o644
+    ):
+        raise RuntimeError("Invalid deployment lock")
+
+    fcntl.flock(
+        deployment_fd,
+        fcntl.LOCK_SH | fcntl.LOCK_NB
+    )
+
+    if os.path.lexists(MAINTENANCE):
+        raise RuntimeError("Deployment recovery required")
+
+except (OSError, RuntimeError) as error:
+
+    print("[ERROR]", error)
+    sys.exit(1)
+
+os.chdir("/")
+sys.path.insert(0, ROOT)
+
+from root_engine.dispatch import main
+
+if __name__ == "__main__":
+    sys.exit(main())
